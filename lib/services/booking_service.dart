@@ -23,8 +23,12 @@ class BookingService {
       .map((s) => s.docs.map(Booking.fromDoc).toList());
 
   /// Admin menyetujui atau menolak pengajuan.
-  Future<void> updateStatus(String bookingId, String status) {
-    assert(status == 'approved' || status == 'rejected');
-    return _col.doc(bookingId).update({'status': status});
-  }
+Future<void> updateStatus(String bookingId, String status,
+    {String catatanAdmin = ''}) {
+  assert(status == 'approved' || status == 'rejected');
+  return _col.doc(bookingId).update({
+    'status': status,
+    'catatanAdmin': catatanAdmin,
+  });
+}
 }
