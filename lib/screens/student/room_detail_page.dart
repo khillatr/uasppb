@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/room_model.dart';
+import 'booking_form_page.dart';
 
 class RoomDetailPage extends StatelessWidget {
   final Room room;
@@ -74,11 +75,12 @@ class RoomDetailPage extends StatelessWidget {
             label: const Text('Ajukan Peminjaman'),
             style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16)),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Formulir peminjaman segera hadir.')),
-              );
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BookingFormPage(room: room),
+              ),
+            ),
           ),
         ),
       ),
