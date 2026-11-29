@@ -1,18 +1,10 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:uasppb/main.dart';
+import 'package:uasppb/models/room_model.dart';
 
 void main() {
-  testWidgets('Menampilkan halaman sambutan LokaKampus', (tester) async {
-    await tester.pumpWidget(const LokaKampusApp());
-
-    expect(find.text('Selamat Datang di LokaKampus'), findsOneWidget);
-    expect(find.text('Aplikasi Peminjaman Ruangan Kampus'), findsOneWidget);
+  test('Room dibuat dengan nilai default yang benar', () {
+    const room = Room(id: '5B104', nama: 'Ruang 5B104');
+    expect(room.kapasitas, 0);
+    expect(room.fasilitas, isEmpty);
   });
 }
