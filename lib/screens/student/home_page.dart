@@ -1,8 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/room_model.dart';
 import '../../services/auth_service.dart';
+import '../../services/room_service.dart';
 import '../../widgets/room_card.dart';
 import 'room_katalog_page.dart';
 import 'room_detail_page.dart';
@@ -111,11 +111,8 @@ class _HomeTab extends StatelessWidget {
             TextButton(onPressed: onSeeCatalog, child: const Text('Semua')),
           ],
         ),
-        StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: FirebaseFirestore.instance
-              .collection('rooms')
-              .limit(3)
-              .snapshots(),
+        StreamBuilder<List<Room>>(
+          stream: RoomService().rooms(),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return const Padding(
@@ -129,7 +126,8 @@ class _HomeTab extends StatelessWidget {
                 child: Center(child: CircularProgressIndicator()),
               );
             }
-            final rooms = snapshot.data!.docs.map(Room.fromDoc).toList();
+            // Ambil 3 ruangan aktif pertama untuk ditampilkan di beranda.
+            final rooms = snapshot.data!.take(3).toList();
             if (rooms.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.all(16),
@@ -167,7 +165,7 @@ class _AccountTab extends StatelessWidget {
       future: user == null ? null : auth.getProfile(user.uid),
       builder: (context, snap) {
         final nama = (snap.data?['nama'] ?? '-').toString();
-        final role = (snap.data?['role'] ?? 'mahasiswa').toString();
+        final role = (snap.data?['role'] ?? 'student').toString();
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -182,7 +180,7 @@ class _AccountTab extends StatelessWidget {
             const SizedBox(height: 4),
             Text(user?.email ?? '', textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Center(child: Chip(label: Text(role))),
+            Center(child: Chip(label: Text(role == 'admin' ? 'Admin' : 'Mahasiswa'))),
             const SizedBox(height: 24),
             OutlinedButton.icon(
               icon: const Icon(Icons.logout),
