@@ -1,7 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/room_model.dart';
+import '../../services/room_service.dart';
 import '../../widgets/room_card.dart';
 import 'room_detail_page.dart';
 
@@ -14,6 +14,7 @@ class RoomCatalogPage extends StatefulWidget {
 
 class _RoomCatalogPageState extends State<RoomCatalogPage> {
   String _query = '';
+    final _roomService = RoomService();
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +31,8 @@ class _RoomCatalogPageState extends State<RoomCatalogPage> {
           ),
         ),
         Expanded(
-          child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: FirebaseFirestore.instance.collection('rooms').snapshots(),
+          child: StreamBuilder<List<Room>>(
+            stream: _roomService.rooms(),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return const Center(child: Text('Gagal memuat data ruangan.'));
@@ -39,14 +40,12 @@ class _RoomCatalogPageState extends State<RoomCatalogPage> {
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
               }
-              final rooms = snapshot.data!.docs
-                  .map(Room.fromDoc)
+              final rooms = snapshot.data!
                   .where((r) =>
                       _query.isEmpty ||
                       r.nama.toLowerCase().contains(_query) ||
                       r.lokasi.toLowerCase().contains(_query))
-                  .toList()
-                ..sort((a, b) => a.nama.compareTo(b.nama));
+                  .toList();
 
               if (rooms.isEmpty) {
                 return const Center(child: Text('Ruangan tidak ditemukan.'));
