@@ -2,34 +2,45 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../models/user_model.dart';
+import 'user_service.dart';
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final UserService _users = UserService();
 
   User? get currentUser => _auth.currentUser;
 
   /// Memantau status login (dipakai AuthGate di main.dart).
   Stream<User?> get authChanges => _auth.authStateChanges();
 
-  /// Registrasi + menyimpan profil ke koleksi `users` (role default: mahasiswa).
+  /// Registrasi + menyimpan profil ke users/{uid} (role: student).
   Future<UserCredential> register({
     required String email,
     required String password,
     String nama = '',
+    String nim = '',
+    String programStudi = '',
+    String noTelepon = '',
   }) async {
     final cred = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
     try {
-      await _db.collection('users').doc(cred.user!.uid).set({
-        'nama': nama.trim(),
-        'email': email.trim(),
-        'role': 'mahasiswa',
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+      await _users.createProfile(
+        AppUser(
+          uid: cred.user!.uid,
+          nama: nama.trim(),
+          nim: nim.trim(),
+          email: email.trim(),
+          programStudi: programStudi.trim(),
+          noTelepon: noTelepon.trim(),
+        ),
+      );
     } catch (e) {
-      // Akun tetap terbuat; kemungkinan Firestore Rules belum mengizinkan write.
+      // Akun tetap terbuat; kemungkinan Firestore Rules menolak write.
       debugPrint('Gagal menyimpan profil users: $e');
     }
     return cred;
@@ -46,6 +57,9 @@ class AuthService {
   }
 
   Future<void> logout() => _auth.signOut();
+
+  /// Mengambil role pengguna ('student' atau 'admin').
+  Future<String> getRole(String uid) => _users.getRole(uid);
 
   /// Membaca profil pengguna dari koleksi `users`.
   Future<Map<String, dynamic>?> getProfile(String uid) async {

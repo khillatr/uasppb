@@ -13,6 +13,8 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nama = TextEditingController();
+  final _nim = TextEditingController();
+  final _prodi = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
@@ -23,6 +25,8 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   void dispose() {
     _nama.dispose();
+    _nim.dispose();
+    _prodi.dispose();
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
@@ -37,6 +41,8 @@ class _RegisterPageState extends State<RegisterPage> {
         email: _email.text,
         password: _password.text,
         nama: _nama.text,
+        nim: _nim.text,
+        programStudi: _prodi.text,
       );
       if (!mounted) return;
       // Tutup halaman registrasi; AuthGate sudah menampilkan HomePage.
@@ -72,6 +78,31 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                   validator: (v) => (v ?? '').trim().isEmpty
                       ? 'Nama wajib diisi'
+                      : null,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _nim,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'NIM',
+                    prefixIcon: Icon(Icons.badge_outlined),
+                  ),
+                  validator: (v) =>
+                      (v ?? '').trim().isEmpty ? 'NIM wajib diisi' : null,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _prodi,
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Program studi',
+                    prefixIcon: Icon(Icons.school_outlined),
+                  ),
+                  validator: (v) => (v ?? '').trim().isEmpty
+                      ? 'Program studi wajib diisi'
                       : null,
                 ),
                 const SizedBox(height: 16),
