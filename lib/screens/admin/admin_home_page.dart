@@ -4,6 +4,7 @@ import '../../models/room_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/room_service.dart';
 import 'admin_pengajuan_tab.dart';
+import 'admin_jadwal_page.dart';
 
 /// Halaman admin: Pengajuan (AdminPengajuanTab), Kelola Ruangan, dan Akun.
 class AdminHomePage extends StatefulWidget {
@@ -29,6 +30,18 @@ class _AdminHomePageState extends State<AdminHomePage> {
       appBar: AppBar(
         title: Text(titles[_index],
             style: const TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          if (_index == 1)
+            IconButton(
+              tooltip: 'Jadwal Kuliah',
+              icon: const Icon(Icons.calendar_month),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AdminJadwalPage(),
+                ),
+              ),
+            ),
+        ],
       ),
       body: pages[_index],
       bottomNavigationBar: NavigationBar(
