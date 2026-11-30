@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../../models/room_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/room_service.dart';
+import 'admin_pengajuan_tab.dart';
 
-/// Kerangka halaman admin. Tab Pengajuan diisi pada fitur persetujuan peminjaman.
+/// Halaman admin: Pengajuan (AdminPengajuanTab), Kelola Ruangan, dan Akun.
 class AdminHomePage extends StatefulWidget {
   const AdminHomePage({super.key});
 
@@ -19,7 +20,7 @@ class _AdminHomePageState extends State<AdminHomePage> {
   Widget build(BuildContext context) {
     const titles = ['Pengajuan', 'Kelola Ruangan', 'Akun Admin'];
     final pages = <Widget>[
-      const _PengajuanTab(),
+      const AdminPengajuanTab(),
       const _RuanganTab(),
       const _AdminAccountTab(),
     ];
@@ -47,23 +48,6 @@ class _AdminHomePageState extends State<AdminHomePage> {
               selectedIcon: Icon(Icons.person),
               label: 'Akun'),
         ],
-      ),
-    );
-  }
-}
-
-class _PengajuanTab extends StatelessWidget {
-  const _PengajuanTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(24),
-        child: Text(
-          'Daftar pengajuan peminjaman akan tampil di sini.',
-          textAlign: TextAlign.center,
-        ),
       ),
     );
   }

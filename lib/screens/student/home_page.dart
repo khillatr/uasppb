@@ -4,6 +4,7 @@ import '../../models/room_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/room_service.dart';
 import '../../widgets/room_card.dart';
+import 'booking_history_page.dart';
 import 'room_katalog_page.dart';
 import 'room_detail_page.dart';
 
@@ -19,10 +20,11 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final titles = ['LokaKampus', 'Katalog Ruangan', 'Akun'];
+    final titles = ['LokaKampus', 'Katalog Ruangan', 'Riwayat Peminjaman', 'Akun'];
     final pages = <Widget>[
       _HomeTab(onSeeCatalog: () => setState(() => _index = 1)),
       const RoomCatalogPage(),
+      const BookingHistoryPage(),
       const _AccountTab(),
     ];
 
@@ -44,6 +46,10 @@ class _HomePageState extends State<HomePage> {
               icon: Icon(Icons.meeting_room_outlined),
               selectedIcon: Icon(Icons.meeting_room),
               label: 'Katalog'),
+          NavigationDestination(
+              icon: Icon(Icons.history),
+              selectedIcon: Icon(Icons.history),
+              label: 'Riwayat'),
           NavigationDestination(
               icon: Icon(Icons.person_outline),
               selectedIcon: Icon(Icons.person),
