@@ -1,12 +1,13 @@
+
 import 'package:flutter/material.dart';
 
 import '../../models/room_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/room_service.dart';
 import '../../widgets/room_card.dart';
-import 'booking_history_page.dart';
 import 'room_katalog_page.dart';
 import 'room_detail_page.dart';
+import 'my_bookings_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -20,18 +21,26 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final titles = ['LokaKampus', 'Katalog Ruangan', 'Riwayat Peminjaman', 'Akun'];
+    final titles = [
+      'LokaKampus',
+      'Katalog Ruangan',
+      'Pengajuan Saya',
+      'Akun',
+    ];
+
     final pages = <Widget>[
       _HomeTab(onSeeCatalog: () => setState(() => _index = 1)),
       const RoomCatalogPage(),
-      const BookingHistoryPage(),
+      const MyBookingsPage(),
       const _AccountTab(),
     ];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(titles[_index],
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          titles[_index],
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: pages[_index],
       bottomNavigationBar: NavigationBar(
@@ -39,21 +48,25 @@ class _HomePageState extends State<HomePage> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Beranda'),
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Beranda',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.meeting_room_outlined),
-              selectedIcon: Icon(Icons.meeting_room),
-              label: 'Katalog'),
+            icon: Icon(Icons.meeting_room_outlined),
+            selectedIcon: Icon(Icons.meeting_room),
+            label: 'Katalog',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.history),
-              selectedIcon: Icon(Icons.history),
-              label: 'Riwayat'),
+            icon: Icon(Icons.assignment_outlined),
+            selectedIcon: Icon(Icons.assignment),
+            label: 'Pengajuan',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Akun'),
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Akun',
+          ),
         ],
       ),
     );
@@ -79,6 +92,7 @@ class _HomeTab extends StatelessWidget {
           builder: (context, snap) {
             final nama = (snap.data?['nama'] ?? '').toString();
             final tampil = nama.isNotEmpty ? nama : (user?.email ?? '');
+
             return Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -88,13 +102,18 @@ class _HomeTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Halo, $tampil 👋',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  Text(
+                    'Halo, $tampil!',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: scheme.onPrimary,
-                          fontWeight: FontWeight.bold)),
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
                   const SizedBox(height: 6),
-                  Text('Cari dan pinjam ruangan kampus dengan mudah.',
-                      style: TextStyle(color: scheme.onPrimary)),
+                  Text(
+                    'Cari dan pinjam ruangan kampus dengan mudah.',
+                    style: TextStyle(color: scheme.onPrimary),
+                  ),
                   const SizedBox(height: 16),
                   FilledButton.tonal(
                     onPressed: onSeeCatalog,
@@ -109,12 +128,17 @@ class _HomeTab extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Ruangan Tersedia',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold)),
-            TextButton(onPressed: onSeeCatalog, child: const Text('Semua')),
+            Text(
+              'Ruangan Tersedia',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            TextButton(
+              onPressed: onSeeCatalog,
+              child: const Text('Semua'),
+            ),
           ],
         ),
         StreamBuilder<List<Room>>(
@@ -126,30 +150,37 @@ class _HomeTab extends StatelessWidget {
                 child: Text('Gagal memuat data ruangan.'),
               );
             }
+
             if (!snapshot.hasData) {
               return const Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator()),
               );
             }
-            // Ambil 3 ruangan aktif pertama untuk ditampilkan di beranda.
+
+            // Menampilkan maksimal 3 ruangan aktif.
             final rooms = snapshot.data!.take(3).toList();
+
             if (rooms.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text('Belum ada data ruangan.'),
               );
             }
+
             return Column(
               children: rooms
-                  .map((r) => RoomCard(
-                        room: r,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => RoomDetailPage(room: r)),
+                  .map(
+                    (r) => RoomCard(
+                      room: r,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => RoomDetailPage(room: r),
                         ),
-                      ))
+                      ),
+                    ),
+                  )
                   .toList(),
             );
           },
@@ -172,21 +203,31 @@ class _AccountTab extends StatelessWidget {
       builder: (context, snap) {
         final nama = (snap.data?['nama'] ?? '-').toString();
         final role = (snap.data?['role'] ?? 'student').toString();
+
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const CircleAvatar(radius: 40, child: Icon(Icons.person, size: 40)),
+            const CircleAvatar(
+              radius: 40,
+              child: Icon(Icons.person, size: 40),
+            ),
             const SizedBox(height: 16),
-            Text(nama,
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold)),
+            Text(
+              nama,
+              textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 4),
             Text(user?.email ?? '', textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Center(child: Chip(label: Text(role == 'admin' ? 'Admin' : 'Mahasiswa'))),
+            Center(
+              child: Chip(
+                label: Text(role == 'admin' ? 'Admin' : 'Mahasiswa'),
+              ),
+            ),
             const SizedBox(height: 24),
             OutlinedButton.icon(
               icon: const Icon(Icons.logout),
