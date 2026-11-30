@@ -25,7 +25,7 @@ class _HomePageState extends State<HomePage> {
       'LokaKampus',
       'Katalog Ruangan',
       'Pengajuan Saya',
-      'Akun'
+      'Akun',
     ];
 
     final pages = <Widget>[
@@ -103,11 +103,11 @@ class _HomeTab extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Halo, $tampil 👋',
+                    'Halo, $tampil!',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: scheme.onPrimary,
-                      fontWeight: FontWeight.bold,
-                    ),
+                          color: scheme.onPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -130,9 +130,10 @@ class _HomeTab extends StatelessWidget {
           children: [
             Text(
               'Ruangan Tersedia',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             TextButton(
               onPressed: onSeeCatalog,
@@ -157,6 +158,7 @@ class _HomeTab extends StatelessWidget {
               );
             }
 
+            // Menampilkan maksimal 3 ruangan aktif.
             final rooms = snapshot.data!.take(3).toList();
 
             if (rooms.isEmpty) {
@@ -167,15 +169,19 @@ class _HomeTab extends StatelessWidget {
             }
 
             return Column(
-              children: rooms.map((r) => RoomCard(
-                room: r,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => RoomDetailPage(room: r),
-                  ),
-                ),
-              )).toList(),
+              children: rooms
+                  .map(
+                    (r) => RoomCard(
+                      room: r,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => RoomDetailPage(room: r),
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
             );
           },
         ),
@@ -209,9 +215,10 @@ class _AccountTab extends StatelessWidget {
             Text(
               nama,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(user?.email ?? '', textAlign: TextAlign.center),
