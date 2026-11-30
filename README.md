@@ -4,7 +4,19 @@ LokaKampus adalah proyek akhir mata kuliah Pemrograman Perangkat Bergerak (PPB) 
 
 ## Status pengembangan
 
-Branch `main` berisi kerangka proyek Flutter, dependensi Firebase, dan konfigurasi FlutterFire untuk Android. Aplikasi masih menampilkan demo bawaan Flutter. Pemanggilan `Firebase.initializeApp()` di `lib/main.dart`, alur autentikasi, dan operasi data Cloud Firestore masih perlu diimplementasikan.
+Branch `main` berisi aplikasi LokaKampus untuk Android dengan fitur berikut:
+
+- Registrasi dan login dengan Firebase Authentication. Profil pengguna
+  disimpan ke koleksi `users` dengan role `student`.
+- Pengarahan berdasarkan role: mahasiswa ke beranda, admin ke halaman admin.
+- Katalog dan detail ruangan dari Cloud Firestore (koleksi `rooms`),
+  dengan filter ruangan aktif.
+- Pengecekan bentrok jadwal terhadap `class_schedules` dan `bookings`
+  berstatus approved.
+- Formulir pengajuan peminjaman.
+
+Belum selesai: persetujuan pengajuan oleh admin, riwayat peminjaman,
+dan pengelolaan jadwal kuliah lewat aplikasi.
 
 ## Fitur yang direncanakan
 
