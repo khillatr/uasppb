@@ -6,7 +6,7 @@ LokaKampus adalah proyek akhir mata kuliah Pemrograman Perangkat Bergerak (PPB) 
 
 Branch `main` berisi aplikasi LokaKampus untuk Android dengan fitur berikut.
 
-**Mahasiswa**
+### Mahasiswa
 
 - Registrasi dan login dengan Firebase Authentication. Profil pengguna (uid, nama, NIM, email, program studi, role, no. telepon) disimpan ke koleksi `users` dengan role `student`.
 - Beranda, katalog, dan detail ruangan dari Cloud Firestore (koleksi `rooms`). Ruangan nonaktif tidak ditampilkan.
@@ -14,7 +14,7 @@ Branch `main` berisi aplikasi LokaKampus untuk Android dengan fitur berikut.
 - Formulir pengajuan peminjaman dengan validasi kapasitas, urutan jam, dan waktu mulai.
 - Riwayat peminjaman secara real-time dengan label status (menunggu, disetujui, ditolak) dan catatan admin.
 
-**Admin**
+### Admin
 
 - Pengarahan berdasarkan role: admin masuk ke halaman admin, pengguna lain ke beranda mahasiswa.
 - Dashboard dengan tiga tab: Pengajuan, Ruangan, dan Akun.
@@ -22,12 +22,12 @@ Branch `main` berisi aplikasi LokaKampus untuk Android dengan fitur berikut.
 - Tab Ruangan: daftar seluruh ruangan dengan saklar status aktif.
 - Pengelolaan jadwal kuliah (tambah, ubah, hapus `class_schedules`) lewat ikon kalender di tab Ruangan.
 
-**Keamanan dan pengujian**
+### Keamanan dan pengujian
 
 - Firestore Security Rules diterapkan pada seluruh koleksi. Hanya admin yang dapat menulis `rooms` dan `class_schedules`, mahasiswa hanya dapat membuat pengajuan `pending` atas namanya sendiri, dan pengguna tidak dapat mengubah role-nya.
 - Logika irisan waktu (`JadwalUtil`) diuji dengan `flutter test`.
 
-**Belum selesai**
+### Belum selesai
 
 - Tambah dan ubah data ruangan lewat antarmuka admin (saat ini baru aktif/nonaktif).
 - Pengelolaan koleksi `notifications` (opsional).
