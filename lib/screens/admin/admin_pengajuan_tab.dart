@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/booking_model.dart';
+import '../../services/availability_service.dart';
 import '../../services/booking_service.dart';
 import '../../utils/format.dart';
 import '../../widgets/firestore_name.dart';
@@ -120,6 +121,20 @@ class _AdminBookingCard extends StatelessWidget {
   Future<void> _setujui(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
+      // Cek ulang ketersediaan sebelum menyetujui, agar dua pengajuan pada
+      // jam yang sama tidak sama-sama disetujui.
+      final bentrok = await AvailabilityService().cariBentrok(
+        roomId: booking.roomId,
+        waktuMulai: booking.waktuMulai,
+        waktuSelesai: booking.waktuSelesai,
+      );
+      if (bentrok.isNotEmpty) {
+        messenger.showSnackBar(SnackBar(
+          content: Text('Tidak dapat disetujui: ${bentrok.first.keterangan}. '
+              'Tolak pengajuan ini atau minta pemohon memilih jadwal lain.'),
+        ));
+        return;
+      }
       await BookingService().updateStatus(booking.id, 'approved');
       messenger.showSnackBar(
           const SnackBar(content: Text('Pengajuan disetujui.')));

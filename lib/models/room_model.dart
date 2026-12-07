@@ -11,6 +11,10 @@ class Room {
   final List<String> fasilitas;
   final bool statusAktif;
 
+  /// Foto ruangan (opsional): path asset atau URL http. Jika kosong, widget
+  /// RoomImage mencari assets/rooms/<roomId>.jpg secara otomatis.
+  final String foto;
+
   const Room({
     required this.id,
     required this.nama,
@@ -19,6 +23,7 @@ class Room {
     this.kapasitas = 0,
     this.fasilitas = const [],
     this.statusAktif = true,
+    this.foto = '',
   });
 
   /// Data yang dikirim ke Firestore (dipakai admin saat tambah/ubah ruangan).
@@ -30,6 +35,7 @@ class Room {
         'fasilitas': fasilitas,
         'deskripsi': deskripsi,
         'statusAktif': statusAktif,
+        if (foto.isNotEmpty) 'foto': foto,
       };
 
   factory Room.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -59,6 +65,7 @@ class Room {
       fasilitas: fasilitas,
       // Jika field belum ada, anggap ruangan aktif.
       statusAktif: aktif is bool ? aktif : true,
+      foto: (d['foto'] ?? d['fotoUrl'] ?? '').toString(),
     );
   }
 }

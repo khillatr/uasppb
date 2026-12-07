@@ -5,6 +5,7 @@ import '../../services/auth_service.dart';
 import '../../services/booking_service.dart';
 import '../../utils/format.dart';
 import '../../widgets/firestore_name.dart';
+import '../../widgets/room_image.dart';
 import '../../widgets/status_chip.dart';
 
 /// Riwayat pengajuan peminjaman milik mahasiswa yang sedang login.
@@ -64,6 +65,15 @@ class _HistoryCard extends StatelessWidget {
     final ditolakDenganCatatan =
         booking.status == 'rejected' && booking.catatanAdmin.isNotEmpty;
 
+    Widget info(IconData icon, Widget child) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(children: [
+            Icon(icon, size: 16),
+            const SizedBox(width: 6),
+            Expanded(child: child),
+          ]),
+        );
+
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
@@ -72,56 +82,54 @@ class _HistoryCard extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(booking.namaKegiatan,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold)),
+                RoomImage(
+                  roomId: booking.roomId,
+                  width: 64,
+                  height: 64,
+                  radius: 12,
                 ),
-                const SizedBox(width: 8),
-                StatusChip(status: booking.status),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(booking.namaKegiatan,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      FirestoreName(
+                        collection: 'rooms',
+                        docId: booking.roomId,
+                        field: 'namaRuangan',
+                        fallback: booking.roomId,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      StatusChip(status: booking.status),
+                    ],
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            Row(children: [
-              const Icon(Icons.meeting_room_outlined, size: 16),
-              const SizedBox(width: 6),
-              Expanded(
-                child: FirestoreName(
-                  collection: 'rooms',
-                  docId: booking.roomId,
-                  field: 'namaRuangan',
-                  fallback: booking.roomId,
-                ),
-              ),
-            ]),
-            const SizedBox(height: 4),
-            Row(children: [
-              const Icon(Icons.calendar_today_outlined, size: 16),
-              const SizedBox(width: 6),
-              Text(formatTanggal(booking.tanggal)),
-            ]),
-            const SizedBox(height: 4),
-            Row(children: [
-              const Icon(Icons.access_time, size: 16),
-              const SizedBox(width: 6),
+            info(Icons.calendar_today_outlined,
+                Text(formatTanggal(booking.tanggal))),
+            info(
+              Icons.access_time,
               Text(
                   '${formatJam(booking.waktuMulai)} - ${formatJam(booking.waktuSelesai)}'),
-            ]),
-            const SizedBox(height: 4),
-            Row(children: [
-              const Icon(Icons.people_outline, size: 16),
-              const SizedBox(width: 6),
-              Text('${booking.jumlahPeserta} peserta'),
-            ]),
+            ),
+            info(Icons.people_outline,
+                Text('${booking.jumlahPeserta} peserta')),
             if (ditolakDenganCatatan) ...[
               const SizedBox(height: 12),
               Container(

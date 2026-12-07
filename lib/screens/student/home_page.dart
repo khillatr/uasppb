@@ -7,7 +7,7 @@ import '../../services/room_service.dart';
 import '../../widgets/room_card.dart';
 import 'room_katalog_page.dart';
 import 'room_detail_page.dart';
-import 'my_bookings_page.dart';
+import 'booking_history_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -31,7 +31,7 @@ class _HomePageState extends State<HomePage> {
     final pages = <Widget>[
       _HomeTab(onSeeCatalog: () => setState(() => _index = 1)),
       const RoomCatalogPage(),
-      const MyBookingsPage(),
+      const BookingHistoryPage(),
       const _AccountTab(),
     ];
 
