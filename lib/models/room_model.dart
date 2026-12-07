@@ -1,18 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Model data ruangan (koleksi `rooms`).
+/// Nama field disesuaikan dengan dokumen contoh `rooms/5B104` (namaRuangan).
+/// Jika struktur dari Ani berbeda, cukup ubah di factory `fromDoc` ini.
 class Room {
-  final String id; // = roomId (ID dokumen Firestore)
-  final String nama; // field namaRuangan
+  final String id;
+  final String nama;
   final String lokasi;
   final String deskripsi;
   final int kapasitas;
   final List<String> fasilitas;
-  final bool statusAktif;
-
-  /// Foto ruangan (opsional): path asset atau URL http. Jika kosong, widget
-  /// RoomImage mencari assets/rooms/<roomId>.jpg secara otomatis.
-  final String foto;
 
   const Room({
     required this.id,
@@ -21,21 +18,7 @@ class Room {
     this.deskripsi = '',
     this.kapasitas = 0,
     this.fasilitas = const [],
-    this.statusAktif = true,
-    this.foto = '',
   });
-
-  /// Data yang dikirim ke Firestore (dipakai admin saat tambah/ubah ruangan).
-  Map<String, dynamic> toMap() => {
-        'roomId': id,
-        'namaRuangan': nama,
-        'lokasi': lokasi,
-        'kapasitas': kapasitas,
-        'fasilitas': fasilitas,
-        'deskripsi': deskripsi,
-        'statusAktif': statusAktif,
-        if (foto.isNotEmpty) 'foto': foto,
-      };
 
   factory Room.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? <String, dynamic>{};
@@ -54,7 +37,6 @@ class Room {
     }
 
     final k = d['kapasitas'];
-    final aktif = d['statusAktif'];
     return Room(
       id: doc.id,
       nama: (d['namaRuangan'] ?? doc.id).toString(),
@@ -62,9 +44,6 @@ class Room {
       deskripsi: (d['deskripsi'] ?? '').toString(),
       kapasitas: k is num ? k.toInt() : (int.tryParse('$k') ?? 0),
       fasilitas: fasilitas,
-      // Jika field belum ada, anggap ruangan aktif.
-      statusAktif: aktif is bool ? aktif : true,
-      foto: (d['foto'] ?? d['fotoUrl'] ?? '').toString(),
     );
   }
 }
