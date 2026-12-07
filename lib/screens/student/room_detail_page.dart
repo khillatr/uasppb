@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../models/room_model.dart';
+import '../../widgets/room_image.dart';
+import 'booking_form_page.dart';
 
 class RoomDetailPage extends StatelessWidget {
   final Room room;
@@ -17,32 +19,28 @@ class RoomDetailPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            height: 160,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(Icons.meeting_room_outlined,
-                size: 72, color: scheme.onPrimaryContainer),
+          RoomImage(
+            roomId: room.id,
+            foto: room.foto,
+            width: double.infinity,
+            height: 220,
+            radius: 20,
           ),
           const SizedBox(height: 20),
           Text(room.nama,
               style: text.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-          if (room.lokasi.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Row(children: [
-              const Icon(Icons.location_on_outlined, size: 18),
-              const SizedBox(width: 4),
-              Text(room.lokasi),
-            ]),
-          ],
-          const SizedBox(height: 12),
-          Row(children: [
-            const Icon(Icons.people_outline, size: 18),
-            const SizedBox(width: 4),
-            Text('Kapasitas ${room.kapasitas} orang'),
-          ]),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (room.lokasi.isNotEmpty)
+                _InfoPill(icon: Icons.location_on_outlined, label: room.lokasi),
+              _InfoPill(
+                  icon: Icons.people_outline,
+                  label: 'Kapasitas ${room.kapasitas} orang'),
+            ],
+          ),
           const SizedBox(height: 24),
           Text('Fasilitas',
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
@@ -64,24 +62,57 @@ class RoomDetailPage extends StatelessWidget {
             const SizedBox(height: 8),
             Text(room.deskripsi),
           ],
+          const SizedBox(height: 8),
         ],
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
+        child: Container(
           padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            border: Border(top: BorderSide(color: scheme.outlineVariant)),
+          ),
           child: FilledButton.icon(
             icon: const Icon(Icons.event_available_outlined),
             label: const Text('Ajukan Peminjaman'),
             style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16)),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Formulir peminjaman segera hadir.')),
-              );
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BookingFormPage(room: room),
+              ),
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _InfoPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _InfoPill({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 16, color: scheme.onPrimaryContainer),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(label,
+              style: TextStyle(color: scheme.onPrimaryContainer)),
+        ),
+      ]),
     );
   }
 }
