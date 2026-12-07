@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../models/room_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/room_service.dart';
+import '../../widgets/room_image.dart';
 import 'admin_pengajuan_tab.dart';
 import 'admin_jadwal_page.dart';
 
@@ -109,6 +110,13 @@ class _RuanganTab extends StatelessWidget {
             final r = rooms[i];
 
             return SwitchListTile(
+              secondary: RoomImage(
+                roomId: r.id,
+                foto: r.foto,
+                width: 56,
+                height: 56,
+                radius: 12,
+              ),
               title: Text(r.nama),
               subtitle: Text(
                 '${r.lokasi.isEmpty ? '-' : r.lokasi} • ${r.kapasitas} orang',
